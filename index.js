@@ -355,5 +355,10 @@ app.get("/tv/:tmdbId/:season?/:episode?", async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 10000;
-app.listen(PORT, () => console.log(`API running on port ${PORT}`));
+if (process.env.VERCEL !== "1") {
+  const PORT = process.env.PORT || 10000;
+  app.listen(PORT, () => console.log(`API running on port ${PORT}`));
+}
+
+module.exports = app;
+
