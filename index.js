@@ -361,5 +361,23 @@ if (process.env.VERCEL !== "1") {
   app.listen(PORT, () => console.log(`API running on port ${PORT}`));
 }
 
+app.get("/debug", async (req, res) => {
+  try {
+    const r = await fetch(BASE_URL + "/", {
+      headers: { "User-Agent": UA },
+      redirect: "follow",
+    });
+    const html = await r.text();
+    res.json({
+      status: r.status,
+      finalUrl: r.url,
+      hasCookie: !!r.headers.get("set-cookie"),
+      preview: html.slice(0, 400),
+    });
+  } catch (e) {
+    res.json({ error: e.message });
+  }
+});
+
 module.exports = app;
 
