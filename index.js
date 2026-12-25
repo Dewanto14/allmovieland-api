@@ -220,22 +220,23 @@ async function parseM3u8Qualities(m3u8Url, playerDomain) {
 // ─── TMDB Lookup ─────────────────────────────────────────────────────────────
 
 async function getTmdbInfo(tmdbId, type) {
-  const url = `https://www.themoviedb.org/${type}/${tmdbId}`;
-  const res = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9" }, redirect: "follow" });
-  const html = await res.text();
-  const ogMatch = html.match(/property="og:title"\s+content="([^"]+)"/);
-  if (ogMatch) {
-    const raw = ogMatch[1].trim();
-    const yearMatch = raw.match(/\((\d{4})\)\s*$/);
-    return { title: raw.replace(/\s*\(\d{4}\)\s*$/, "").trim(), year: yearMatch ? parseInt(yearMatch[1]) : undefined };
+  const apiKey = process.env.TMDB_API_KEY;
+  if (!apiKey) {
+    throw new Error("TMDB_API_KEY belum diset di Environment Variables Vercel");
   }
-  const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
-  if (titleMatch) {
-    const raw = titleMatch[1].split("—")[0].trim();
-    const yearMatch = raw.match(/\((\d{4})\)\s*$/);
-    return { title: raw.replace(/\s*\(\d{4}\)\s*$/, "").trim(), year: yearMatch ? parseInt(yearMatch[1]) : undefined };
+
+  const url = `https://api.themoviedb.org/3/${type}/${tmdbId}?api_key=${apiKey}&language=en-US`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`TMDB API error: ${res.status}`);
   }
-  throw new Error("Could not extract title from TMDB page");
+  const data = await res.json();
+  const title = data.title || data.name || "";
+  const dateStr = data.release_date || data.first_air_date || "";
+  const year = dateStr ? parseInt(dateStr.split("-")[0]) : undefined;
+
+  if (!title) throw new Error("Judul film tidak ditemukan di TMDB");
+  return { title, year };
 }
 
 // ─── Main: Movie ─────────────────────────────────────────────────────────────
