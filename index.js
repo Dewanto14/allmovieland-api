@@ -91,7 +91,7 @@ async function getStreamPayload(embedLink, refererUrl, playerDomain) {
   });
   const html = await res.text();
   if (!html.includes("HDVBPlayer")) {
-    throw new Error("Could not load embed page");
+    throw new Error(`Embed failed (${res.status}) url=${embedLink} | preview=${html.slice(0, 250)}`);
   }
 
   let config;
