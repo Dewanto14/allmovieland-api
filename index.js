@@ -1,7 +1,7 @@
 const express = require("express");
 const app = express();
 
-const BASE_URL = "https://allmovieland.one";
+const BASE_URL = "https://allmovieland.art";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36";
 const BULK_COUNT = 10;
 
